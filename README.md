@@ -67,13 +67,15 @@ sherlock tui
 sherlock scan example.com
 
 # Quick scan with report export
-sherlock scan example.com -d quick -o report.md -j report.json
+sherlock scan example.com -d quick \
+  -o report.md -j report.json
 
 # Deep attack surface mapping
 sherlock scan example.com -d deep
 
 # Scan specific modules only
-sherlock scan example.com -m dns_scanner,http_headers
+sherlock scan example.com \
+  -m dns_scanner,http_headers
 
 # List available modules
 sherlock modules
