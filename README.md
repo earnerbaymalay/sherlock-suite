@@ -2,6 +2,15 @@
 
 Sherlock is an asynchronous, modular OSINT and external attack surface management (ASM) suite designed for defensive security auditing of corporate domains, DNS infrastructure, TLS certificates, and web security posture.
 
+## Prerequisites
+
+| Tool | Version | Needed for |
+| --- | --- | --- |
+| Python 3 | 3.10+ | running and installing the suite |
+| Git | any | clone / dependencies |
+
+Run `node scripts/prereqs.mjs` for a guided check (needs Node.js 18+): it reports what is missing, shows the exact install command for your OS and asks before running it (`--check` report-only, `--yes` accept all). No sibling repositories or specific folder layout are required.
+
 ## Key Features
 
 - **Asynchronous Modular Engine**:
