@@ -1,6 +1,51 @@
 # Sherlock - Defensive OSINT & Attack Surface Management Suite
 
-Sherlock is an asynchronous, modular OSINT and external attack surface management (ASM) suite designed for defensive security auditing of corporate domains, DNS infrastructure, TLS certificates, and web security posture.
+Sherlock is an asynchronous, modular OSINT and external attack surface management (ASM) suite designed for **defensive security auditing** of corporate domains, DNS infrastructure, TLS certificates, and web security posture.
+
+## 🛡️ Authorized Use & Defensive Purpose
+
+**This tool is designed exclusively for authorized security auditing and defensive attack surface management.** 
+
+- Use only on systems you own or have explicit written permission to assess.
+- Unauthorized use against targets you do not have permission to test is prohibited and may violate applicable laws and regulations (e.g., Computer Fraud and Abuse Act, GDPR, etc.).
+- All scanning activity should be conducted within the bounds of your organization's policies and applicable legal frameworks.
+- The results generated are intended for **defensive posture improvement** only — not for offensive, retaliatory, or malicious purposes.
+
+## 📋 Sample Report Output
+
+Sherlock can export investigation results in multiple formats for compliance and reporting purposes:
+
+- **Markdown** (`-o report.md`): Human-readable format with findings, severity, and recommendations
+- **JSON** (`-j report.json`): Machine-readable format with structured finding data
+- **HTML** (`-H report.html`): Formatted report suitable for stakeholder review
+
+Example Markdown output structure:
+
+```markdown
+# Sherlock Investigation Report
+
+## Executive Summary
+- **Target:** example.com
+- **Risk Score:** 42/100
+- **Total Findings:** 5
+- **Severity Distribution:** CRITICAL: 1, HIGH: 2, MEDIUM: 1, INFO: 1
+
+## Findings
+
+### Critical: Open Redirect Vulnerability
+- **Title:** Open Redirect in Parameter
+- **Severity:** CRITICAL
+- **Category:** Web Security
+- **Module:** http_headers
+- **Recommendation:** Implement strict input validation and allow-list routing.
+
+### High: Missing Security Headers
+- **Title:** Content-Security-Policy Not Implemented
+- **Severity:** HIGH
+- **Category:** Web Security
+- **Module:** http_headers
+- **Recommendation:** Add CSP header with appropriate directives.
+```
 
 ## Prerequisites
 
