@@ -2,6 +2,16 @@
 
 Sherlock is an asynchronous, modular OSINT and external attack surface management (ASM) suite designed for **defensive security auditing** of corporate domains, DNS infrastructure, TLS certificates, and web security posture.
 
+<div align="center">
+
+### Featured: Palexus PromptPack Marketplace
+
+Local-first prompt packs: Ed25519-signed, tested against local Ollama models, no cloud lock-in. Free starter packs are public; paid packs are fulfilled securely.
+
+**[Marketplace app](https://github.com/earnerbaymalay/promptpack-marketplace)** &nbsp;·&nbsp; **[Free starter packs and signed index](https://github.com/earnerbaymalay/promptpack-index)**
+
+</div>
+
 ## 🛡️ Authorized Use & Defensive Purpose
 
 **This tool is designed exclusively for authorized security auditing and defensive attack surface management.** 
