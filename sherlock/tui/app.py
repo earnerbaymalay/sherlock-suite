@@ -7,7 +7,6 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from textual import work
 from textual.app import App, ComposeResult
@@ -26,7 +25,6 @@ from textual.widgets import (
     ProgressBar,
     RichLog,
     Select,
-    Static,
     TabbedContent,
     TabPane,
 )
@@ -34,14 +32,13 @@ from textual.widgets import (
 from ..context import InvestigationContext
 from ..engine import SherlockEngine
 from ..models import (
-    Category,
     Finding,
     InvestigationDepth,
     InvestigationResult,
     Severity,
     Target,
 )
-from ..modules import ALL_MODULES, MODULE_MAP
+from ..modules import ALL_MODULES
 from ..reports import ReportGenerator
 from .widgets.finding_modal import FindingDetailModal
 
@@ -61,10 +58,10 @@ class SherlockTUI(App[None]):
     ]
 
     is_running = reactive(False)
-    findings_list: List[Finding] = []
-    seen_subdomains: Dict[str, str] = {}
-    current_result: Optional[InvestigationResult] = None
-    current_context: Optional[InvestigationContext] = None
+    findings_list: list[Finding] = []
+    seen_subdomains: dict[str, str] = {}
+    current_result: InvestigationResult | None = None
+    current_context: InvestigationContext | None = None
     current_worker: Any = None
 
     def compose(self) -> ComposeResult:
@@ -334,7 +331,7 @@ class SherlockTUI(App[None]):
         log.write(f"[bold green]✔ Saved HTML report to:[/] {html_file.resolve()}")
 
     @work(exclusive=True)
-    async def execute_engine_scan(self, target: Target, module_ids: List[str]) -> None:
+    async def execute_engine_scan(self, target: Target, module_ids: list[str]) -> None:
         self.is_running = True
         self.query_one("#progress-bar", ProgressBar).progress = 5
         self.query_one("#status-label", Label).update("Initializing modules...")
@@ -422,7 +419,7 @@ class SherlockTUI(App[None]):
 
         # Update subdomains table with deduplication
         sub_table = self.query_one("#subdomains-table", DataTable)
-        new_subs: List[tuple[str, str]] = []
+        new_subs: list[tuple[str, str]] = []
 
         if "subdomain" in finding.data:
             ips = ", ".join(finding.data.get("ips", [])) or "Resolved via DNS"

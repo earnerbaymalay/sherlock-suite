@@ -5,8 +5,9 @@ Base interface for all Sherlock OSINT discovery modules.
 from __future__ import annotations
 
 import abc
-from ..models import Category, Target
+
 from ..context import InvestigationContext
+from ..models import Category, Target
 
 
 class BaseModule(abc.ABC):

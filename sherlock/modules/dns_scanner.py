@@ -6,7 +6,7 @@ Audits DNS infrastructure, mail spoofing defenses (SPF, DMARC), CAA, and resolve
 from __future__ import annotations
 
 import asyncio
-from typing import List, Optional
+
 import dns.asyncresolver
 import dns.exception
 import dns.query
@@ -47,7 +47,7 @@ class DNSScannerModule(BaseModule):
     description = "Queries DNS records (A, MX, NS, TXT, CAA), audits SPF/DMARC email defenses, and tests zone security."
     category = Category.DNS
 
-    def __init__(self, nameservers: Optional[List[str]] = None):
+    def __init__(self, nameservers: list[str] | None = None):
         # Default public DNS resolvers (Cloudflare, Google) for reliability
         self.nameservers = nameservers or ["1.1.1.1", "8.8.8.8"]
 
@@ -68,8 +68,8 @@ class DNSScannerModule(BaseModule):
         total_steps = len(record_types) + 4
         current_step = 0
 
-        txt_records: List[str] = []
-        ns_servers: List[str] = []
+        txt_records: list[str] = []
+        ns_servers: list[str] = []
 
         for rtype in record_types:
             if context.cancelled:
@@ -178,7 +178,7 @@ class DNSScannerModule(BaseModule):
                         category=Category.DNS,
                         severity=Severity.LOW,
                         title="Permissive SPF Policy (?all Neutral)",
-                        description=f"SPF record ends with '?all' (neutral policy). Receivers will not fail or reject spoofed emails.",
+                        description="SPF record ends with '?all' (neutral policy). Receivers will not fail or reject spoofed emails.",
                         target=target.domain,
                         source_module=self.name,
                         data={"spf_record": txt},

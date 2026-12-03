@@ -1,6 +1,15 @@
 import pytest
+from textual.widgets import (
+    Button,
+    DataTable,
+    Input,
+    Label,
+    ProgressBar,
+    RichLog,
+    Select,
+)
+
 from sherlock.tui.app import SherlockTUI
-from textual.widgets import Button, DataTable, Input, Label, ProgressBar, RichLog, Select
 
 
 @pytest.mark.asyncio

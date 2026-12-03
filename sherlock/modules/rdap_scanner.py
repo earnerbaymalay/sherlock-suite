@@ -6,7 +6,9 @@ Audits domain registrar, nameservers, status flags, and warns about impending do
 from __future__ import annotations
 
 from datetime import datetime, timezone
+
 import httpx
+
 from ..context import InvestigationContext
 from ..models import Category, Finding, Severity, Target
 from .base import BaseModule
@@ -172,7 +174,7 @@ class RDAPScannerModule(BaseModule):
                     severity=Severity.LOW,
                     title="Domain Missing Client/Server Transfer Lock",
                     description=(
-                        f"No 'clientTransferProhibited' or 'serverTransferProhibited' status detected. "
+                        "No 'clientTransferProhibited' or 'serverTransferProhibited' status detected. "
                         "Domains without transfer locks are more vulnerable to unauthorized registrar transfers."
                     ),
                     target=target.domain,

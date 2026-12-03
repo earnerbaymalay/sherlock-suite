@@ -8,7 +8,8 @@ import re
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
@@ -55,13 +56,13 @@ class ClientType(str, Enum):
 
 class ClientProfile(BaseModel):
     client_type: ClientType = ClientType.BUSINESS
-    name: Optional[str] = None
-    company: Optional[str] = None
-    domain: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    address: Optional[str] = None
-    notes: Optional[str] = None
+    name: str | None = None
+    company: str | None = None
+    domain: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    address: str | None = None
+    notes: str | None = None
 
 
 class Category(str, Enum):
@@ -77,9 +78,9 @@ class Category(str, Enum):
 class Target(BaseModel):
     domain: str = ""
     depth: InvestigationDepth = InvestigationDepth.STANDARD
-    organization: Optional[str] = None
+    organization: str | None = None
     timeout: float = Field(default=15.0, ge=1.0, le=120.0)
-    client_profile: Optional[ClientProfile] = None
+    client_profile: ClientProfile | None = None
 
     @field_validator("domain", mode="before")
     @classmethod
@@ -142,8 +143,8 @@ class Finding(BaseModel):
     description: str
     target: str
     source_module: str
-    data: Dict[str, Any] = Field(default_factory=dict)
-    remediation: Optional[str] = None
+    data: dict[str, Any] = Field(default_factory=dict)
+    remediation: str | None = None
 
     model_config = ConfigDict(frozen=False)
 
@@ -152,27 +153,27 @@ class InvestigationSummary(BaseModel):
     target_domain: str
     depth: InvestigationDepth
     start_time: datetime
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     duration_seconds: float = 0.0
     total_findings: int = 0
-    severity_counts: Dict[str, int] = Field(default_factory=dict)
+    severity_counts: dict[str, int] = Field(default_factory=dict)
     subdomains_count: int = 0
-    subdomains: List[str] = Field(default_factory=list)
+    subdomains: list[str] = Field(default_factory=list)
     risk_score: int = Field(default=0, ge=0, le=100)
 
 
 class InvestigationResult(BaseModel):
     target: Target
     summary: InvestigationSummary
-    findings: List[Finding] = Field(default_factory=list)
-    modules_executed: List[str] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    modules_executed: list[str] = Field(default_factory=list)
 
     @classmethod
     def create(
         cls,
         target: Target,
-        findings: List[Finding],
-        modules_executed: List[str],
+        findings: list[Finding],
+        modules_executed: list[str],
         start_time: datetime,
         end_time: datetime,
     ) -> InvestigationResult:
@@ -187,7 +188,7 @@ class InvestigationResult(BaseModel):
                 subdomains.update(f.data["subdomains"])
 
         # Count severities
-        sev_counts: Dict[str, int] = {s.value: 0 for s in Severity}
+        sev_counts: dict[str, int] = {s.value: 0 for s in Severity}
         total_risk_penalty = 0
         for f in findings:
             sev_counts[f.severity.value] = sev_counts.get(f.severity.value, 0) + 1

@@ -1,6 +1,5 @@
 import json
 from datetime import datetime, timezone
-import pytest
 
 from sherlock.models import Category, Finding, InvestigationResult, Severity, Target
 from sherlock.reports import ReportGenerator

@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from pathlib import Path
 import sys
+
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 from .engine import SherlockEngine
-from .models import InvestigationDepth, Severity, Target, ClientProfile, ClientType
+from .models import ClientProfile, ClientType, InvestigationDepth, Target
 from .modules import ALL_MODULES, MODULE_MAP
 from .reports import ReportGenerator
 from .tui import launch as launch_tui

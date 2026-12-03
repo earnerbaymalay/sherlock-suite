@@ -5,26 +5,28 @@ Investigation Context and Event Dispatcher for Sherlock.
 from __future__ import annotations
 
 import asyncio
-from typing import Callable, Coroutine, Dict, List, Optional, Set, Any
+from collections.abc import Callable
+from typing import Any
+
 from .models import Finding, Target
 
 
 class InvestigationContext:
     def __init__(self, target: Target):
         self.target = target
-        self.findings: List[Finding] = []
-        self.discovered_subdomains: Set[str] = {target.domain}
-        self.discovered_ips: Set[str] = set()
+        self.findings: list[Finding] = []
+        self.discovered_subdomains: set[str] = {target.domain}
+        self.discovered_ips: set[str] = set()
         self.cancelled = False
         self._lock = asyncio.Lock()
 
         # Callbacks for UI updates
         # fn(level: str, message: str)
-        self.on_log: Optional[Callable[[str, str], Any]] = None
+        self.on_log: Callable[[str, str], Any] | None = None
         # fn(finding: Finding)
-        self.on_finding: Optional[Callable[[Finding], Any]] = None
+        self.on_finding: Callable[[Finding], Any] | None = None
         # fn(module_name: str, progress: float, status_text: str)
-        self.on_progress: Optional[Callable[[str, float, str], Any]] = None
+        self.on_progress: Callable[[str, float, str], Any] | None = None
 
     def cancel(self):
         self.cancelled = True

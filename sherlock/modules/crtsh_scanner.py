@@ -5,9 +5,9 @@ Discovers public certificates, SAN entries, historical hostnames, and exposed at
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
-from typing import Dict, List, Set
+from datetime import datetime, timezone
+
 import httpx
 
 from ..context import InvestigationContext
@@ -32,7 +32,7 @@ class CrtShScannerModule(BaseModule):
             "Accept": "application/json",
         }
 
-        records: List[Dict] = []
+        records: list[dict] = []
         timeout = httpx.Timeout(connect=10.0, read=target.timeout, write=5.0, pool=5.0)
 
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
@@ -82,8 +82,8 @@ class CrtShScannerModule(BaseModule):
             await context.update_progress(self.name, 1.0, "Completed")
             return
 
-        unique_subdomains: Set[str] = set()
-        issuers: Set[str] = set()
+        unique_subdomains: set[str] = set()
+        issuers: set[str] = set()
         now = datetime.now(timezone.utc)
         expired_count = 0
         wildcard_count = 0

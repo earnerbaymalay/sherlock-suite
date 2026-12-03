@@ -4,21 +4,19 @@ Tests Person vs Business modes, disposable email checks, VOIP and phone line aud
 Australian Business Register (ABR) trust identification, court mention screening, and CMRA detection.
 """
 
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
+
+from sherlock.context import InvestigationContext
 from sherlock.models import (
-    Category,
     ClientProfile,
     ClientType,
-    InvestigationDepth,
     Severity,
     Target,
 )
-from sherlock.context import InvestigationContext
 from sherlock.modules.due_diligence import (
     DueDiligenceModule,
-    DISPOSABLE_EMAIL_DOMAINS,
-    FREEMAIL_DOMAINS,
 )
 
 

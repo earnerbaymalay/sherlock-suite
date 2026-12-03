@@ -7,18 +7,17 @@ disposable email detection, and contact consistency analysis.
 
 from __future__ import annotations
 
-import re
 import difflib
-from typing import Any, Dict, List, Optional
-import httpx
+import re
+
 import dns.asyncresolver
+import httpx
 import phonenumbers
 from phonenumbers import PhoneNumberType
 
-from .base import BaseModule
 from ..context import InvestigationContext
 from ..models import Category, ClientProfile, ClientType, Finding, Severity, Target
-
+from .base import BaseModule
 
 DISPOSABLE_EMAIL_DOMAINS = {
     "10minutemail.com",
@@ -475,7 +474,7 @@ class DueDiligenceModule(BaseModule):
     async def _check_opencorporates_officers(
         self,
         name: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:
@@ -689,7 +688,7 @@ class DueDiligenceModule(BaseModule):
     async def _check_abr_trusts(
         self,
         query: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:
@@ -764,7 +763,7 @@ class DueDiligenceModule(BaseModule):
     async def _check_court_and_media(
         self,
         name: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:

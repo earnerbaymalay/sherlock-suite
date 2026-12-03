@@ -6,12 +6,12 @@ Conducts safe, non-intrusive TCP connectivity checks on standard web and defensi
 from __future__ import annotations
 
 import asyncio
-from typing import Dict, List, Tuple
+
 from ..context import InvestigationContext
 from ..models import Category, Finding, InvestigationDepth, Severity, Target
 from .base import BaseModule
 
-PORT_DEFINITIONS: Dict[int, Tuple[str, str, Severity]] = {
+PORT_DEFINITIONS: dict[int, tuple[str, str, Severity]] = {
     80: ("HTTP", "Standard cleartext web service", Severity.INFO),
     443: ("HTTPS", "Standard encrypted web service", Severity.INFO),
     8080: ("HTTP-Alt", "Alternative HTTP port (frequently administrative or proxy)", Severity.LOW),
@@ -47,7 +47,7 @@ class PortSurfaceScannerModule(BaseModule):
         else:
             ports_to_check = list(PORT_DEFINITIONS.keys())
 
-        open_ports: List[int] = []
+        open_ports: list[int] = []
         total = len(ports_to_check)
 
         async def check_port(port: int, idx: int):

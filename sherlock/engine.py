@@ -6,19 +6,19 @@ Coordinates pluggable modules, event dispatching, and findings correlation.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
 import traceback
-from typing import Dict, List, Optional, Type
+from datetime import datetime, timezone
+
 from .context import InvestigationContext
-from .models import Finding, InvestigationResult, Target
-from .modules.base import BaseModule
+from .models import InvestigationResult, Target
 from .modules import ALL_MODULES, MODULE_MAP
+from .modules.base import BaseModule
 
 
 class SherlockEngine:
     def __init__(
         self,
-        modules: Optional[List[BaseModule]] = None,
+        modules: list[BaseModule] | None = None,
         max_concurrency: int = 3,
     ):
         if modules is not None:
@@ -28,8 +28,8 @@ class SherlockEngine:
         self.max_concurrency = max_concurrency
 
     @classmethod
-    def from_module_ids(cls, module_ids: List[str]) -> SherlockEngine:
-        instances: List[BaseModule] = []
+    def from_module_ids(cls, module_ids: list[str]) -> SherlockEngine:
+        instances: list[BaseModule] = []
         for mid in module_ids:
             if mid in MODULE_MAP:
                 instances.append(MODULE_MAP[mid]())
@@ -38,7 +38,7 @@ class SherlockEngine:
     async def run(
         self,
         target: Target,
-        context: Optional[InvestigationContext] = None,
+        context: InvestigationContext | None = None,
     ) -> InvestigationResult:
         if context is None:
             context = InvestigationContext(target)
@@ -46,7 +46,7 @@ class SherlockEngine:
         start_time = datetime.now(timezone.utc)
         await context.log("info", f"=== Starting Sherlock Investigation: {target.domain} (Depth: {target.depth.value}) ===")
 
-        executed_modules: List[str] = []
+        executed_modules: list[str] = []
         sem = asyncio.Semaphore(self.max_concurrency)
 
         async def run_single_module(mod: BaseModule):

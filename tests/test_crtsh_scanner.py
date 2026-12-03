@@ -1,6 +1,7 @@
-import pytest
 from unittest.mock import AsyncMock, patch
+
 import httpx
+import pytest
 
 from sherlock.context import InvestigationContext
 from sherlock.models import Severity, Target

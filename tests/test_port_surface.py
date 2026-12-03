@@ -1,9 +1,9 @@
-import asyncio
-import pytest
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from sherlock.context import InvestigationContext
-from sherlock.models import InvestigationDepth, Severity, Target
+from sherlock.models import InvestigationDepth, Target
 from sherlock.modules.port_surface import PortSurfaceScannerModule
 
 

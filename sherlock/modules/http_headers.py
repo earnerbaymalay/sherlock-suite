@@ -6,9 +6,11 @@ Checks HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and 
 from __future__ import annotations
 
 import ssl
+
 import httpx
+
 from ..context import InvestigationContext
-from ..models import Category, Finding, InvestigationDepth, Severity, Target
+from ..models import Category, Finding, Severity, Target
 from .base import BaseModule
 
 
@@ -195,7 +197,7 @@ class HTTPHeadersScannerModule(BaseModule):
                             category=Category.HTTP_HEADER,
                             severity=Severity.INFO,
                             title="Content-Security-Policy (CSP) Active",
-                            description=f"Valid CSP header enforced without obvious unsafe directives.",
+                            description="Valid CSP header enforced without obvious unsafe directives.",
                             target=https_url,
                             source_module=self.name,
                             data={"csp": csp},
