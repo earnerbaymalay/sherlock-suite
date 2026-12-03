@@ -125,7 +125,7 @@ class SherlockTUI(App[None]):
 
         # Main Workspace Tabs
         # ruff: off SIM117
-        with Container(id="main-container"):
+        with Container(id="main-container"):  # noqa: SIM117
             with TabbedContent():
                 with TabPane("Findings Table", id="tab-findings"):
                     with Horizontal(id="filter-bar"):
@@ -155,7 +155,7 @@ class SherlockTUI(App[None]):
                     yield DataTable(id="subdomains-table", cursor_type="row")
 
                 # ruff: off SIM117
-                with TabPane("Executive Summary", id="tab-summary"):
+                with TabPane("Executive Summary", id="tab-summary"):  # noqa: SIM117
                     with VerticalScroll(id="summary-scroll"):
                         yield Markdown(
                             "# Sherlock OSINT Summary\n*Run an investigation to generate an attack surface report.*",

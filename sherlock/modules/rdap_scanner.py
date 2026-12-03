@@ -5,6 +5,7 @@ Audits domain registrar, nameservers, status flags, and warns about impending do
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 
 import httpx
@@ -12,6 +13,8 @@ import httpx
 from ..context import InvestigationContext
 from ..models import Category, Finding, Severity, Target
 from .base import BaseModule
+
+logger = logging.getLogger(__name__)
 
 
 class RDAPScannerModule(BaseModule):
@@ -98,8 +101,7 @@ class RDAPScannerModule(BaseModule):
                 exp_dt = datetime.fromisoformat(expiration_date.replace("Z", "+00:00"))
                 days_until_exp = (exp_dt - now).days
             except Exception as e:  # noqa: BLE001
-                # Broad exception catch intentional: date parsing error should be logged and scan continues
-                pass
+                logger.debug("suppressed error, continuing: %s", e)
 
         status_codes = data.get("status", [])
         rdap_nameservers = [ns.get("ldhName") for ns in data.get("nameservers", []) if ns.get("ldhName")]

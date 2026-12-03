@@ -6,6 +6,7 @@ Audits DNS infrastructure, mail spoofing defenses (SPF, DMARC), CAA, and resolve
 from __future__ import annotations
 
 import asyncio
+import logging
 
 import dns.asyncresolver
 import dns.exception
@@ -39,6 +40,9 @@ COMMON_PREFIXES = [
     "cloud",
     "mx",
 ]
+
+
+logger = logging.getLogger(__name__)
 
 
 class DNSScannerModule(BaseModule):
@@ -322,7 +326,7 @@ class DNSScannerModule(BaseModule):
                             try:
                                 z = dns.zone.from_xfr(dns.query.xfr(ip, domain, timeout=2.0, lifetime=2.0))
                                 return list(z.nodes.keys())
-                            except Exception as e:  # noqa: BLE001
+                            except Exception:  # noqa: BLE001
                                 # Broad exception catch intentional: zone transfer error should be logged and scan continues
                                 return None
 
@@ -345,8 +349,7 @@ class DNSScannerModule(BaseModule):
                             )
                             break
                 except Exception as e:  # noqa: BLE001
-                    # Broad exception catch intentional: subdomain probe error should be logged and scan continues
-                    pass
+                    logger.debug("suppressed error, continuing: %s", e)
 
         # 4. Active Subdomain Probing (in Standard / Deep modes)
         if target.depth in [InvestigationDepth.STANDARD, InvestigationDepth.DEEP]:
@@ -373,11 +376,10 @@ class DNSScannerModule(BaseModule):
                             data={"subdomain": fqdn, "ips": ips, "ttl": ans.ttl},
                         )
                     )
-                except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout):
-                    pass
+                except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout) as e:
+                    logger.debug("dns lookup failed: %s", e)
                 except Exception as e:  # noqa: BLE001
-                    # Broad exception catch intentional: fallback DNS error should be logged and scan continues
-                    pass
+                    logger.debug("suppressed error, continuing: %s", e)
 
             # Probe with semaphore to avoid overwhelming resolver
             sem = asyncio.Semaphore(10)

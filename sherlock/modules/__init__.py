@@ -2,7 +2,6 @@
 Module registry for Sherlock OSINT Suite.
 """
 
-from typing import Dict, List, Type
 
 from .base import BaseModule
 from .crtsh_scanner import CrtShScannerModule

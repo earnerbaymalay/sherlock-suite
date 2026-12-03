@@ -5,10 +5,13 @@ Investigation Context and Event Dispatcher for Sherlock.
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Callable
 from typing import Any
 
 from .models import Finding, Target
+
+logger = logging.getLogger(__name__)
 
 
 class InvestigationContext:
@@ -38,8 +41,7 @@ class InvestigationContext:
                 if asyncio.iscoroutine(res):
                     await res
             except Exception as e:  # noqa: BLE001
-                # Broad exception catch intentional: log callback error should not crash the scan loop
-                pass
+                logger.debug("suppressed error, continuing: %s", e)
 
     async def emit_finding(self, finding: Finding):
         async with self._lock:
@@ -59,8 +61,7 @@ class InvestigationContext:
                 if asyncio.iscoroutine(res):
                     await res
             except Exception as e:  # noqa: BLE001
-                # Broad exception catch intentional: finding callback error should not crash the scan loop
-                pass
+                logger.debug("suppressed error, continuing: %s", e)
 
     async def update_progress(self, module_name: str, progress: float, status_text: str):
         if self.on_progress:
@@ -69,5 +70,4 @@ class InvestigationContext:
                 if asyncio.iscoroutine(res):
                     await res
             except Exception as e:  # noqa: BLE001
-                # Broad exception catch intentional: progress callback error should not crash the scan loop
-                pass
+                logger.debug("suppressed error, continuing: %s", e)

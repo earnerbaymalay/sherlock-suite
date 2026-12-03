@@ -6,6 +6,7 @@ Conducts safe, non-intrusive TCP connectivity checks on standard web and defensi
 from __future__ import annotations
 
 import asyncio
+import logging
 
 from ..context import InvestigationContext
 from ..models import Category, Finding, InvestigationDepth, Severity, Target
@@ -29,6 +30,9 @@ PORT_DEFINITIONS: dict[int, tuple[str, str, Severity]] = {
     9200: ("Elasticsearch", "Exposed search cluster endpoint", Severity.HIGH),
     27017: ("MongoDB", "Exposed NoSQL database service", Severity.HIGH),
 }
+
+
+logger = logging.getLogger(__name__)
 
 
 class PortSurfaceScannerModule(BaseModule):
@@ -80,11 +84,10 @@ class PortSurfaceScannerModule(BaseModule):
                         else None,
                     )
                 )
-            except (asyncio.TimeoutError, ConnectionRefusedError, OSError):
-                pass
+            except (asyncio.TimeoutError, ConnectionRefusedError, OSError) as e:
+                logger.debug("port unreachable: %s", e)
             except Exception as e:  # noqa: BLE001
-                # Broad exception catch intentional: port scan error should be logged and scan continues
-                pass
+                logger.debug("suppressed error, continuing: %s", e)
 
         tasks = [check_port(p, i) for i, p in enumerate(ports_to_check)]
         await asyncio.gather(*tasks)
