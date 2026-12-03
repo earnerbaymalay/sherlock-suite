@@ -6,9 +6,11 @@ Checks HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and 
 from __future__ import annotations
 
 import ssl
+
 import httpx
+
 from ..context import InvestigationContext
-from ..models import Category, Finding, InvestigationDepth, Severity, Target
+from ..models import Category, Finding, Severity, Target
 from .base import BaseModule
 
 
@@ -50,15 +52,17 @@ class HTTPHeadersScannerModule(BaseModule):
                         remediation="Install a valid SSL/TLS certificate from a trusted CA matching the domain hostname.",
                     )
                 )
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: SSL header error should be logged and scan continues
+            await context.log("debug", f"[Headers] Error processing SSL data: {e}")
 
         async with httpx.AsyncClient(timeout=timeout, verify=False, follow_redirects=True) as client:
             # 1. Test HTTPS endpoint
             resp_https = None
             try:
                 resp_https = await client.get(https_url, headers=headers_to_check)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: HTTPS connection error should be logged and scan continues to next header check
                 await context.log("warning", f"[Headers] HTTPS connection error: {e}")
 
             if context.cancelled:
@@ -99,7 +103,8 @@ class HTTPHeadersScannerModule(BaseModule):
                                 remediation="Configure web server to issue an immediate HTTP 301 Permanent Redirect for all HTTP requests to HTTPS.",
                             )
                         )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: HTTP port error should be logged and scan continues to next port check
                 await context.log("info", f"[Headers] HTTP port unreachable or timed out: {e}")
 
             if context.cancelled:
@@ -195,7 +200,7 @@ class HTTPHeadersScannerModule(BaseModule):
                             category=Category.HTTP_HEADER,
                             severity=Severity.INFO,
                             title="Content-Security-Policy (CSP) Active",
-                            description=f"Valid CSP header enforced without obvious unsafe directives.",
+                            description="Valid CSP header enforced without obvious unsafe directives.",
                             target=https_url,
                             source_module=self.name,
                             data={"csp": csp},

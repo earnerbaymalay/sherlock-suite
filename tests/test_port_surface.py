@@ -1,9 +1,9 @@
-import asyncio
-import pytest
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from sherlock.context import InvestigationContext
-from sherlock.models import InvestigationDepth, Severity, Target
+from sherlock.models import InvestigationDepth, Target
 from sherlock.modules.port_surface import PortSurfaceScannerModule
 
 
@@ -16,7 +16,7 @@ async def test_port_surface_detects_open_ports():
     async def mock_open_conn(host, port):
         if port == 443:
             mock_writer = AsyncMock()
-            mock_writer.close = MagicMock = lambda: None
+            mock_writer.close = lambda: None
             mock_writer.wait_closed = AsyncMock()
             return (AsyncMock(), mock_writer)
         raise ConnectionRefusedError()

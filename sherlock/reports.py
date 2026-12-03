@@ -5,9 +5,8 @@ Supports JSON, Markdown, and HTML report exports.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Union
+
 from .models import InvestigationResult, Severity
 
 
@@ -71,13 +70,13 @@ class ReportGenerator:
                     f"- **Discovered By:** {f.source_module}",
                     f"- **Timestamp:** {f.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
                     "",
-                    f"**Details:**",
+                    "**Details:**",
                     f"> {f.description}",
                     "",
                 ])
                 if f.remediation:
                     lines.extend([
-                        f"**Remediation Recommendation:**",
+                        "**Remediation Recommendation:**",
                         f"> {f.remediation}",
                         "",
                     ])
@@ -281,7 +280,7 @@ class ReportGenerator:
 </html>
 """
 
-    def save_report(self, filepath: Union[str, Path]) -> Path:
+    def save_report(self, filepath: str | Path) -> Path:
         path = Path(filepath)
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.suffix.lower() == ".json":

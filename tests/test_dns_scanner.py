@@ -1,9 +1,10 @@
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
+
 import dns.resolver
+import pytest
 
 from sherlock.context import InvestigationContext
-from sherlock.models import Category, InvestigationDepth, Severity, Target
+from sherlock.models import InvestigationDepth, Severity, Target
 from sherlock.modules.dns_scanner import DNSScannerModule
 
 

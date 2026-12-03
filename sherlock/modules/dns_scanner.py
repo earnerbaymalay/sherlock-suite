@@ -6,7 +6,8 @@ Audits DNS infrastructure, mail spoofing defenses (SPF, DMARC), CAA, and resolve
 from __future__ import annotations
 
 import asyncio
-from typing import List, Optional
+import logging
+
 import dns.asyncresolver
 import dns.exception
 import dns.query
@@ -41,13 +42,16 @@ COMMON_PREFIXES = [
 ]
 
 
+logger = logging.getLogger(__name__)
+
+
 class DNSScannerModule(BaseModule):
     module_id = "dns_scanner"
     name = "DNS Infrastructure & Mail Hygiene"
     description = "Queries DNS records (A, MX, NS, TXT, CAA), audits SPF/DMARC email defenses, and tests zone security."
     category = Category.DNS
 
-    def __init__(self, nameservers: Optional[List[str]] = None):
+    def __init__(self, nameservers: list[str] | None = None):
         # Default public DNS resolvers (Cloudflare, Google) for reliability
         self.nameservers = nameservers or ["1.1.1.1", "8.8.8.8"]
 
@@ -68,8 +72,8 @@ class DNSScannerModule(BaseModule):
         total_steps = len(record_types) + 4
         current_step = 0
 
-        txt_records: List[str] = []
-        ns_servers: List[str] = []
+        txt_records: list[str] = []
+        ns_servers: list[str] = []
 
         for rtype in record_types:
             if context.cancelled:
@@ -131,7 +135,8 @@ class DNSScannerModule(BaseModule):
                             remediation="Add DNS CAA records specifying approved Certificate Authorities (e.g. '0 issue \"letsencrypt.org\"').",
                         )
                     )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: DNS query error should be logged and scan continues to next record type
                 await context.log("warning", f"[DNS] Could not query {rtype}: {e}")
 
         # 2. SPF Evaluation
@@ -178,7 +183,7 @@ class DNSScannerModule(BaseModule):
                         category=Category.DNS,
                         severity=Severity.LOW,
                         title="Permissive SPF Policy (?all Neutral)",
-                        description=f"SPF record ends with '?all' (neutral policy). Receivers will not fail or reject spoofed emails.",
+                        description="SPF record ends with '?all' (neutral policy). Receivers will not fail or reject spoofed emails.",
                         target=target.domain,
                         source_module=self.name,
                         data={"spf_record": txt},
@@ -299,7 +304,8 @@ class DNSScannerModule(BaseModule):
                     remediation=f"Publish a DMARC TXT record at {dmarc_domain}.",
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: DMARC check error should be logged and scan continues
             await context.log("warning", f"[DNS] DMARC check failed: {e}")
 
         # 4. Authoritative Nameserver & AXFR (Zone Transfer) Security Check
@@ -320,7 +326,8 @@ class DNSScannerModule(BaseModule):
                             try:
                                 z = dns.zone.from_xfr(dns.query.xfr(ip, domain, timeout=2.0, lifetime=2.0))
                                 return list(z.nodes.keys())
-                            except Exception:
+                            except Exception:  # noqa: BLE001
+                                # Broad exception catch intentional: zone transfer error should be logged and scan continues
                                 return None
 
                         nodes = await loop.run_in_executor(None, try_axfr)
@@ -341,8 +348,8 @@ class DNSScannerModule(BaseModule):
                                 )
                             )
                             break
-                except Exception:
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    logger.debug("suppressed error, continuing: %s", e)
 
         # 4. Active Subdomain Probing (in Standard / Deep modes)
         if target.depth in [InvestigationDepth.STANDARD, InvestigationDepth.DEEP]:
@@ -369,10 +376,10 @@ class DNSScannerModule(BaseModule):
                             data={"subdomain": fqdn, "ips": ips, "ttl": ans.ttl},
                         )
                     )
-                except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout):
-                    pass
-                except Exception:
-                    pass
+                except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout) as e:
+                    logger.debug("dns lookup failed: %s", e)
+                except Exception as e:  # noqa: BLE001
+                    logger.debug("suppressed error, continuing: %s", e)
 
             # Probe with semaphore to avoid overwhelming resolver
             sem = asyncio.Semaphore(10)

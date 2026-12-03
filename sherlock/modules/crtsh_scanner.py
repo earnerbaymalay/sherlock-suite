@@ -5,9 +5,9 @@ Discovers public certificates, SAN entries, historical hostnames, and exposed at
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
-from typing import Dict, List, Set
+from datetime import datetime, timezone
+
 import httpx
 
 from ..context import InvestigationContext
@@ -32,7 +32,7 @@ class CrtShScannerModule(BaseModule):
             "Accept": "application/json",
         }
 
-        records: List[Dict] = []
+        records: list[dict] = []
         timeout = httpx.Timeout(connect=10.0, read=target.timeout, write=5.0, pool=5.0)
 
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
@@ -49,7 +49,7 @@ class CrtShScannerModule(BaseModule):
                     await context.log("warning", f"[crt.sh] HTTP {resp.status_code} received from crt.sh")
             except httpx.TimeoutException:
                 await context.log("warning", "[crt.sh] Request timed out while querying crt.sh")
-            except Exception as e:
+            except httpx.RequestError as e:
                 await context.log("warning", f"[crt.sh] Connection failed: {e}")
 
             # If wildcard returned nothing or failed, try exact query
@@ -59,8 +59,9 @@ class CrtShScannerModule(BaseModule):
                     resp2 = await client.get(self.CRTSH_URL, params=params_exact, headers=headers)
                     if resp2.status_code == 200:
                         records = resp2.json()
-                except Exception:
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: crt.sh query error should be logged and scan continues
+                    await context.log("warning", f"[crt.sh] Exact query failed: {e}")
 
         if context.cancelled:
             return
@@ -82,8 +83,8 @@ class CrtShScannerModule(BaseModule):
             await context.update_progress(self.name, 1.0, "Completed")
             return
 
-        unique_subdomains: Set[str] = set()
-        issuers: Set[str] = set()
+        unique_subdomains: set[str] = set()
+        issuers: set[str] = set()
         now = datetime.now(timezone.utc)
         expired_count = 0
         wildcard_count = 0
@@ -118,11 +119,11 @@ class CrtShScannerModule(BaseModule):
                     not_after = datetime.fromisoformat(not_after_str.replace("Z", "+00:00"))
                     if not_after < now:
                         expired_count += 1
-                except Exception:
+                except ValueError:
                     pass
 
         # Emit summary finding of subdomains discovered
-        sorted_subdomains = sorted(list(unique_subdomains))
+        sorted_subdomains = sorted(unique_subdomains)
         await context.emit_finding(
             Finding(
                 category=Category.CERTIFICATE,

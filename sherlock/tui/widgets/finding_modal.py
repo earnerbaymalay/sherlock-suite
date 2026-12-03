@@ -5,18 +5,21 @@ Modal Dialog for inspecting individual Sherlock finding details.
 from __future__ import annotations
 
 import json
+from typing import ClassVar
+
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Label, Markdown, Static
+from textual.widgets import Button, Label, Static
+
 from ...models import Finding
 
 
 class FindingDetailModal(ModalScreen[None]):
     """Modal screen displaying detailed information and remediation for a Finding."""
 
-    BINDINGS = [
+    BINDINGS: ClassVar[list[Binding]] = [
         Binding("escape", "dismiss", "Close", show=True),
     ]
 

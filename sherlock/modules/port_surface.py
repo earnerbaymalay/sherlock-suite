@@ -6,12 +6,13 @@ Conducts safe, non-intrusive TCP connectivity checks on standard web and defensi
 from __future__ import annotations
 
 import asyncio
-from typing import Dict, List, Tuple
+import logging
+
 from ..context import InvestigationContext
 from ..models import Category, Finding, InvestigationDepth, Severity, Target
 from .base import BaseModule
 
-PORT_DEFINITIONS: Dict[int, Tuple[str, str, Severity]] = {
+PORT_DEFINITIONS: dict[int, tuple[str, str, Severity]] = {
     80: ("HTTP", "Standard cleartext web service", Severity.INFO),
     443: ("HTTPS", "Standard encrypted web service", Severity.INFO),
     8080: ("HTTP-Alt", "Alternative HTTP port (frequently administrative or proxy)", Severity.LOW),
@@ -31,6 +32,9 @@ PORT_DEFINITIONS: Dict[int, Tuple[str, str, Severity]] = {
 }
 
 
+logger = logging.getLogger(__name__)
+
+
 class PortSurfaceScannerModule(BaseModule):
     module_id = "port_surface"
     name = "Surface Port Auditor"
@@ -47,7 +51,7 @@ class PortSurfaceScannerModule(BaseModule):
         else:
             ports_to_check = list(PORT_DEFINITIONS.keys())
 
-        open_ports: List[int] = []
+        open_ports: list[int] = []
         total = len(ports_to_check)
 
         async def check_port(port: int, idx: int):
@@ -57,7 +61,7 @@ class PortSurfaceScannerModule(BaseModule):
             try:
                 # 2.0 second connection timeout
                 conn = asyncio.open_connection(target.domain, port)
-                reader, writer = await asyncio.wait_for(conn, timeout=2.5)
+                _reader, writer = await asyncio.wait_for(conn, timeout=2.5)
                 writer.close()
                 await writer.wait_closed()
                 open_ports.append(port)
@@ -80,10 +84,10 @@ class PortSurfaceScannerModule(BaseModule):
                         else None,
                     )
                 )
-            except (asyncio.TimeoutError, ConnectionRefusedError, OSError):
-                pass
-            except Exception:
-                pass
+            except (asyncio.TimeoutError, ConnectionRefusedError, OSError) as e:
+                logger.debug("port unreachable: %s", e)
+            except Exception as e:  # noqa: BLE001
+                logger.debug("suppressed error, continuing: %s", e)
 
         tasks = [check_port(p, i) for i, p in enumerate(ports_to_check)]
         await asyncio.gather(*tasks)

@@ -7,7 +7,6 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from textual import work
 from textual.app import App, ComposeResult
@@ -26,7 +25,6 @@ from textual.widgets import (
     ProgressBar,
     RichLog,
     Select,
-    Static,
     TabbedContent,
     TabPane,
 )
@@ -34,14 +32,13 @@ from textual.widgets import (
 from ..context import InvestigationContext
 from ..engine import SherlockEngine
 from ..models import (
-    Category,
     Finding,
     InvestigationDepth,
     InvestigationResult,
     Severity,
     Target,
 )
-from ..modules import ALL_MODULES, MODULE_MAP
+from ..modules import ALL_MODULES
 from ..reports import ReportGenerator
 from .widgets.finding_modal import FindingDetailModal
 
@@ -53,7 +50,7 @@ class SherlockTUI(App[None]):
     TITLE = "Sherlock OSINT & Attack Surface Suite"
     SUB_TITLE = "Defensive Infrastructure & Security Posture Auditor"
 
-    BINDINGS = [
+    BINDINGS = [  # noqa: RUF012
         Binding("q", "quit", "Quit", show=True),
         Binding("r", "run_investigation", "Run Scan", show=True),
         Binding("c", "cancel_investigation", "Cancel", show=True),
@@ -61,11 +58,12 @@ class SherlockTUI(App[None]):
     ]
 
     is_running = reactive(False)
-    findings_list: List[Finding] = []
-    seen_subdomains: Dict[str, str] = {}
-    current_result: Optional[InvestigationResult] = None
-    current_context: Optional[InvestigationContext] = None
-    current_worker: Any = None
+    # RUF012: Mutable defaults initialized in compose() per Textual lifecycle
+    findings_list: list[Finding] = []  # noqa: RUF012
+    seen_subdomains: dict[str, str] = {}  # noqa: RUF012
+    current_result: InvestigationResult | None = None
+    current_context: InvestigationContext | None = None
+    current_worker: object = None
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -126,10 +124,12 @@ class SherlockTUI(App[None]):
             yield Label("Ready.", id="status-label")
 
         # Main Workspace Tabs
-        with Container(id="main-container"):
+        # ruff: off SIM117
+        with Container(id="main-container"):  # noqa: SIM117
             with TabbedContent():
                 with TabPane("Findings Table", id="tab-findings"):
                     with Horizontal(id="filter-bar"):
+        # ruff: on SIM117
                         yield Label("Filter Severity:", id="filter-label")
                         yield Select[str](
                             [
@@ -154,12 +154,14 @@ class SherlockTUI(App[None]):
                 with TabPane("Discovered Subdomains", id="tab-subs"):
                     yield DataTable(id="subdomains-table", cursor_type="row")
 
-                with TabPane("Executive Summary", id="tab-summary"):
+                # ruff: off SIM117
+                with TabPane("Executive Summary", id="tab-summary"):  # noqa: SIM117
                     with VerticalScroll(id="summary-scroll"):
                         yield Markdown(
                             "# Sherlock OSINT Summary\n*Run an investigation to generate an attack surface report.*",
                             id="summary-markdown",
                         )
+        # ruff: on SIM117
 
         yield Footer()
 
@@ -185,8 +187,9 @@ class SherlockTUI(App[None]):
             self.query_one("#target-input", Input).disabled = running
             self.query_one("#depth-select", Select).disabled = running
             self.query_one("#stat-status", Label).update("SCANNING" if running else "IDLE")
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: UI update error should not stop the scan
+            self.notify(f"Error updating UI: {e}", severity="warning")
 
     # Button handlers
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -239,7 +242,8 @@ class SherlockTUI(App[None]):
 
         try:
             target = Target(domain=target_input, depth=depth)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: invalid target should show error and return
             self.notify(f"Invalid target: {e}", severity="error")
             return
 
@@ -281,8 +285,9 @@ class SherlockTUI(App[None]):
             if self.current_worker and hasattr(self.current_worker, "cancel"):
                 try:
                     self.current_worker.cancel()
-                except Exception:
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: cancellation error should show notification and continue
+                    self.notify(f"Error cancelling worker: {e}", severity="warning")
             self.notify("Cancellation requested. Halting modules...", severity="warning")
             log = self.query_one("#activity-log", RichLog)
             log.write("[bold red][!] Investigation cancelled by user.[/bold red]")
@@ -334,7 +339,7 @@ class SherlockTUI(App[None]):
         log.write(f"[bold green]✔ Saved HTML report to:[/] {html_file.resolve()}")
 
     @work(exclusive=True)
-    async def execute_engine_scan(self, target: Target, module_ids: List[str]) -> None:
+    async def execute_engine_scan(self, target: Target, module_ids: list[str]) -> None:
         self.is_running = True
         self.query_one("#progress-bar", ProgressBar).progress = 5
         self.query_one("#status-label", Label).update("Initializing modules...")
@@ -364,7 +369,8 @@ class SherlockTUI(App[None]):
             self._finalize_run(result)
         except asyncio.CancelledError:
             self.notify("Investigation cancelled.", severity="warning")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: investigation error should show notification and reset state
             self.notify(f"Investigation error: {e}", severity="error")
         finally:
             self.is_running = False
@@ -422,7 +428,7 @@ class SherlockTUI(App[None]):
 
         # Update subdomains table with deduplication
         sub_table = self.query_one("#subdomains-table", DataTable)
-        new_subs: List[tuple[str, str]] = []
+        new_subs: list[tuple[str, str]] = []
 
         if "subdomain" in finding.data:
             ips = ", ".join(finding.data.get("ips", [])) or "Resolved via DNS"

@@ -7,18 +7,17 @@ disposable email detection, and contact consistency analysis.
 
 from __future__ import annotations
 
-import re
 import difflib
-from typing import Any, Dict, List, Optional
-import httpx
+import re
+
 import dns.asyncresolver
+import httpx
 import phonenumbers
 from phonenumbers import PhoneNumberType
 
-from .base import BaseModule
 from ..context import InvestigationContext
 from ..models import Category, ClientProfile, ClientType, Finding, Severity, Target
-
+from .base import BaseModule
 
 DISPOSABLE_EMAIL_DOMAINS = {
     "10minutemail.com",
@@ -264,7 +263,7 @@ class DueDiligenceModule(BaseModule):
             )
             return
 
-        mailbox, domain = email.split("@", 1)
+        _mailbox, domain = email.split("@", 1)
         domain = domain.strip().rstrip(".")
 
         # Disposable email check
@@ -335,7 +334,9 @@ class DueDiligenceModule(BaseModule):
                     data={"domain": domain, "mx_records": hosts},
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: if MX record analysis fails,
+            # emit a "no functional MX records" finding and continue to next domain
             await context.emit_finding(
                 Finding(
                     category=Category.DUE_DILIGENCE,
@@ -469,13 +470,13 @@ class DueDiligenceModule(BaseModule):
                         )
                 else:
                     await context.log("debug", f"OpenSanctions query returned status {resp.status_code}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenSanctions request omitted (network/timeout): {e}")
 
     async def _check_opencorporates_officers(
         self,
         name: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:
@@ -535,7 +536,7 @@ class DueDiligenceModule(BaseModule):
                                     data={"name": name, "records": records},
                                 )
                             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenCorporates officer query omitted (network/timeout): {e}")
 
     async def _audit_business_mode(
@@ -651,7 +652,7 @@ class DueDiligenceModule(BaseModule):
                                 remediation="Request formal registration number (EIN, CRN, or certificate of incorporation).",
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenCorporates company search omitted (network/timeout): {e}")
 
     async def _audit_consistency(
@@ -689,7 +690,7 @@ class DueDiligenceModule(BaseModule):
     async def _check_abr_trusts(
         self,
         query: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:
@@ -758,13 +759,14 @@ class DueDiligenceModule(BaseModule):
                                 data={"query": query, "records": records[:5], "total": len(records)},
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: ABR registry error should be logged and scan continues
             await context.log("debug", f"ABR registry search omitted: {e}")
 
     async def _check_court_and_media(
         self,
         name: str,
-        company: Optional[str],
+        company: str | None,
         target: Target,
         context: InvestigationContext,
     ) -> None:
@@ -846,7 +848,8 @@ class DueDiligenceModule(BaseModule):
                                 remediation="Verify whether the subject is a party, witness, or legal representative.",
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: Court & news media query error should be logged and scan continues
             await context.log("debug", f"Court & news media query omitted: {e}")
 
     async def _emit_registry_verification_reference(
