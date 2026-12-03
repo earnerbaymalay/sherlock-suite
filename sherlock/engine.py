@@ -6,7 +6,6 @@ Coordinates pluggable modules, event dispatching, and findings correlation.
 from __future__ import annotations
 
 import asyncio
-import traceback
 from datetime import datetime, timezone
 
 from .context import InvestigationContext
@@ -63,8 +62,9 @@ class SherlockEngine:
                 except asyncio.CancelledError:
                     await context.log("warning", f"Module {mod.name} was cancelled")
                     raise
-                except Exception as e:
-                    stack = traceback.format_exc()
+                except Exception as e:  # noqa: BLE001
+                    # Module-level error: log and continue to next module
+                    # (broad exception catch is intentional for per-module error resilience in the scan loop)
                     await context.log("error", f"Error in {mod.name}: {e}")
 
         # Run modules concurrently within the semaphore limit

@@ -49,7 +49,7 @@ class CrtShScannerModule(BaseModule):
                     await context.log("warning", f"[crt.sh] HTTP {resp.status_code} received from crt.sh")
             except httpx.TimeoutException:
                 await context.log("warning", "[crt.sh] Request timed out while querying crt.sh")
-            except Exception as e:
+            except httpx.RequestError as e:
                 await context.log("warning", f"[crt.sh] Connection failed: {e}")
 
             # If wildcard returned nothing or failed, try exact query
@@ -59,8 +59,8 @@ class CrtShScannerModule(BaseModule):
                     resp2 = await client.get(self.CRTSH_URL, params=params_exact, headers=headers)
                     if resp2.status_code == 200:
                         records = resp2.json()
-                except Exception:
-                    pass
+                except Exception as e:
+                    await context.log("warning", f"[crt.sh] Exact query failed: {e}")
 
         if context.cancelled:
             return
@@ -118,11 +118,11 @@ class CrtShScannerModule(BaseModule):
                     not_after = datetime.fromisoformat(not_after_str.replace("Z", "+00:00"))
                     if not_after < now:
                         expired_count += 1
-                except Exception:
+                except ValueError:
                     pass
 
         # Emit summary finding of subdomains discovered
-        sorted_subdomains = sorted(list(unique_subdomains))
+        sorted_subdomains = sorted(unique_subdomains)
         await context.emit_finding(
             Finding(
                 category=Category.CERTIFICATE,

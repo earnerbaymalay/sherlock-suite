@@ -263,7 +263,7 @@ class DueDiligenceModule(BaseModule):
             )
             return
 
-        mailbox, domain = email.split("@", 1)
+        _mailbox, domain = email.split("@", 1)
         domain = domain.strip().rstrip(".")
 
         # Disposable email check
@@ -334,7 +334,9 @@ class DueDiligenceModule(BaseModule):
                     data={"domain": domain, "mx_records": hosts},
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: if MX record analysis fails,
+            # emit a "no functional MX records" finding and continue to next domain
             await context.emit_finding(
                 Finding(
                     category=Category.DUE_DILIGENCE,
@@ -468,7 +470,7 @@ class DueDiligenceModule(BaseModule):
                         )
                 else:
                     await context.log("debug", f"OpenSanctions query returned status {resp.status_code}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenSanctions request omitted (network/timeout): {e}")
 
     async def _check_opencorporates_officers(
@@ -534,7 +536,7 @@ class DueDiligenceModule(BaseModule):
                                     data={"name": name, "records": records},
                                 )
                             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenCorporates officer query omitted (network/timeout): {e}")
 
     async def _audit_business_mode(
@@ -650,7 +652,7 @@ class DueDiligenceModule(BaseModule):
                                 remediation="Request formal registration number (EIN, CRN, or certificate of incorporation).",
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             await context.log("debug", f"OpenCorporates company search omitted (network/timeout): {e}")
 
     async def _audit_consistency(

@@ -57,7 +57,7 @@ class PortSurfaceScannerModule(BaseModule):
             try:
                 # 2.0 second connection timeout
                 conn = asyncio.open_connection(target.domain, port)
-                reader, writer = await asyncio.wait_for(conn, timeout=2.5)
+                _reader, writer = await asyncio.wait_for(conn, timeout=2.5)
                 writer.close()
                 await writer.wait_closed()
                 open_ports.append(port)

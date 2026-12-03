@@ -127,7 +127,7 @@ class Target(BaseModel):
         if not domain and profile.email and "@" in profile.email:
             try:
                 domain = profile.email.split("@")[1].strip()
-            except Exception:
+            except IndexError:
                 domain = ""
         if not domain:
             domain = "due-diligence.local"
@@ -206,7 +206,7 @@ class InvestigationResult(BaseModel):
             total_findings=len(findings),
             severity_counts=sev_counts,
             subdomains_count=len(subdomains),
-            subdomains=sorted(list(subdomains)),
+            subdomains=sorted(subdomains),
             risk_score=risk_score,
         )
 

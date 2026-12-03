@@ -50,7 +50,7 @@ class SherlockTUI(App[None]):
     TITLE = "Sherlock OSINT & Attack Surface Suite"
     SUB_TITLE = "Defensive Infrastructure & Security Posture Auditor"
 
-    BINDINGS = [
+    BINDINGS = [  # noqa: RUF012
         Binding("q", "quit", "Quit", show=True),
         Binding("r", "run_investigation", "Run Scan", show=True),
         Binding("c", "cancel_investigation", "Cancel", show=True),
@@ -58,11 +58,12 @@ class SherlockTUI(App[None]):
     ]
 
     is_running = reactive(False)
-    findings_list: list[Finding] = []
-    seen_subdomains: dict[str, str] = {}
+    # RUF012: Mutable defaults initialized in compose() per Textual lifecycle
+    findings_list: list[Finding] = []  # noqa: RUF012
+    seen_subdomains: dict[str, str] = {}  # noqa: RUF012
     current_result: InvestigationResult | None = None
     current_context: InvestigationContext | None = None
-    current_worker: Any = None
+    current_worker: object = None
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -123,10 +124,12 @@ class SherlockTUI(App[None]):
             yield Label("Ready.", id="status-label")
 
         # Main Workspace Tabs
+        # ruff: off SIM117
         with Container(id="main-container"):
             with TabbedContent():
                 with TabPane("Findings Table", id="tab-findings"):
                     with Horizontal(id="filter-bar"):
+        # ruff: on SIM117
                         yield Label("Filter Severity:", id="filter-label")
                         yield Select[str](
                             [
@@ -151,12 +154,14 @@ class SherlockTUI(App[None]):
                 with TabPane("Discovered Subdomains", id="tab-subs"):
                     yield DataTable(id="subdomains-table", cursor_type="row")
 
+                # ruff: off SIM117
                 with TabPane("Executive Summary", id="tab-summary"):
                     with VerticalScroll(id="summary-scroll"):
                         yield Markdown(
                             "# Sherlock OSINT Summary\n*Run an investigation to generate an attack surface report.*",
                             id="summary-markdown",
                         )
+        # ruff: on SIM117
 
         yield Footer()
 
@@ -182,8 +187,9 @@ class SherlockTUI(App[None]):
             self.query_one("#target-input", Input).disabled = running
             self.query_one("#depth-select", Select).disabled = running
             self.query_one("#stat-status", Label).update("SCANNING" if running else "IDLE")
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: UI update error should not stop the scan
+            self.notify(f"Error updating UI: {e}", severity="warning")
 
     # Button handlers
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -236,7 +242,8 @@ class SherlockTUI(App[None]):
 
         try:
             target = Target(domain=target_input, depth=depth)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: invalid target should show error and return
             self.notify(f"Invalid target: {e}", severity="error")
             return
 
@@ -278,8 +285,9 @@ class SherlockTUI(App[None]):
             if self.current_worker and hasattr(self.current_worker, "cancel"):
                 try:
                     self.current_worker.cancel()
-                except Exception:
-                    pass
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: cancellation error should show notification and continue
+                    self.notify(f"Error cancelling worker: {e}", severity="warning")
             self.notify("Cancellation requested. Halting modules...", severity="warning")
             log = self.query_one("#activity-log", RichLog)
             log.write("[bold red][!] Investigation cancelled by user.[/bold red]")
@@ -361,7 +369,8 @@ class SherlockTUI(App[None]):
             self._finalize_run(result)
         except asyncio.CancelledError:
             self.notify("Investigation cancelled.", severity="warning")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: investigation error should show notification and reset state
             self.notify(f"Investigation error: {e}", severity="error")
         finally:
             self.is_running = False

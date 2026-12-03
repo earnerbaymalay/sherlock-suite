@@ -16,7 +16,7 @@ async def test_port_surface_detects_open_ports():
     async def mock_open_conn(host, port):
         if port == 443:
             mock_writer = AsyncMock()
-            mock_writer.close = MagicMock = lambda: None
+            mock_writer.close = lambda: None
             mock_writer.wait_closed = AsyncMock()
             return (AsyncMock(), mock_writer)
         raise ConnectionRefusedError()
