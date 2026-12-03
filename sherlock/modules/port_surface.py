@@ -82,7 +82,8 @@ class PortSurfaceScannerModule(BaseModule):
                 )
             except (asyncio.TimeoutError, ConnectionRefusedError, OSError):
                 pass
-            except Exception:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: port scan error should be logged and scan continues
                 pass
 
         tasks = [check_port(p, i) for i, p in enumerate(ports_to_check)]

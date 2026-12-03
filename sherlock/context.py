@@ -37,7 +37,8 @@ class InvestigationContext:
                 res = self.on_log(level, message)
                 if asyncio.iscoroutine(res):
                     await res
-            except Exception:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: log callback error should not crash the scan loop
                 pass
 
     async def emit_finding(self, finding: Finding):
@@ -57,7 +58,8 @@ class InvestigationContext:
                 res = self.on_finding(finding)
                 if asyncio.iscoroutine(res):
                     await res
-            except Exception:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: finding callback error should not crash the scan loop
                 pass
 
     async def update_progress(self, module_name: str, progress: float, status_text: str):
@@ -66,5 +68,6 @@ class InvestigationContext:
                 res = self.on_progress(module_name, progress, status_text)
                 if asyncio.iscoroutine(res):
                     await res
-            except Exception:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: progress callback error should not crash the scan loop
                 pass

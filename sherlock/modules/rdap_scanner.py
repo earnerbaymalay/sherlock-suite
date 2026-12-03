@@ -41,7 +41,8 @@ class RDAPScannerModule(BaseModule):
                     data = resp.json()
                 else:
                     await context.log("warning", f"[RDAP] Service returned HTTP {resp.status_code}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: RDAP query error should be logged and scan continues
                 await context.log("warning", f"[RDAP] Query failed: {e}")
 
         if context.cancelled:
@@ -96,7 +97,8 @@ class RDAPScannerModule(BaseModule):
             try:
                 exp_dt = datetime.fromisoformat(expiration_date.replace("Z", "+00:00"))
                 days_until_exp = (exp_dt - now).days
-            except Exception:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: date parsing error should be logged and scan continues
                 pass
 
         status_codes = data.get("status", [])

@@ -759,7 +759,8 @@ class DueDiligenceModule(BaseModule):
                                 data={"query": query, "records": records[:5], "total": len(records)},
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: ABR registry error should be logged and scan continues
             await context.log("debug", f"ABR registry search omitted: {e}")
 
     async def _check_court_and_media(
@@ -847,7 +848,8 @@ class DueDiligenceModule(BaseModule):
                                 remediation="Verify whether the subject is a party, witness, or legal representative.",
                             )
                         )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: Court & news media query error should be logged and scan continues
             await context.log("debug", f"Court & news media query omitted: {e}")
 
     async def _emit_registry_verification_reference(

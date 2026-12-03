@@ -52,15 +52,17 @@ class HTTPHeadersScannerModule(BaseModule):
                         remediation="Install a valid SSL/TLS certificate from a trusted CA matching the domain hostname.",
                     )
                 )
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: SSL header error should be logged and scan continues
+            await context.log("debug", f"[Headers] Error processing SSL data: {e}")
 
         async with httpx.AsyncClient(timeout=timeout, verify=False, follow_redirects=True) as client:
             # 1. Test HTTPS endpoint
             resp_https = None
             try:
                 resp_https = await client.get(https_url, headers=headers_to_check)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: HTTPS connection error should be logged and scan continues to next header check
                 await context.log("warning", f"[Headers] HTTPS connection error: {e}")
 
             if context.cancelled:
@@ -101,7 +103,8 @@ class HTTPHeadersScannerModule(BaseModule):
                                 remediation="Configure web server to issue an immediate HTTP 301 Permanent Redirect for all HTTP requests to HTTPS.",
                             )
                         )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: HTTP port error should be logged and scan continues to next port check
                 await context.log("info", f"[Headers] HTTP port unreachable or timed out: {e}")
 
             if context.cancelled:

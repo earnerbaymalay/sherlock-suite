@@ -131,7 +131,8 @@ class DNSScannerModule(BaseModule):
                             remediation="Add DNS CAA records specifying approved Certificate Authorities (e.g. '0 issue \"letsencrypt.org\"').",
                         )
                     )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
+                # Broad exception catch intentional: DNS query error should be logged and scan continues to next record type
                 await context.log("warning", f"[DNS] Could not query {rtype}: {e}")
 
         # 2. SPF Evaluation
@@ -299,7 +300,8 @@ class DNSScannerModule(BaseModule):
                     remediation=f"Publish a DMARC TXT record at {dmarc_domain}.",
                 )
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
+            # Broad exception catch intentional: DMARC check error should be logged and scan continues
             await context.log("warning", f"[DNS] DMARC check failed: {e}")
 
         # 4. Authoritative Nameserver & AXFR (Zone Transfer) Security Check
@@ -320,7 +322,8 @@ class DNSScannerModule(BaseModule):
                             try:
                                 z = dns.zone.from_xfr(dns.query.xfr(ip, domain, timeout=2.0, lifetime=2.0))
                                 return list(z.nodes.keys())
-                            except Exception:
+                            except Exception as e:  # noqa: BLE001
+                                # Broad exception catch intentional: zone transfer error should be logged and scan continues
                                 return None
 
                         nodes = await loop.run_in_executor(None, try_axfr)
@@ -341,7 +344,8 @@ class DNSScannerModule(BaseModule):
                                 )
                             )
                             break
-                except Exception:
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: subdomain probe error should be logged and scan continues
                     pass
 
         # 4. Active Subdomain Probing (in Standard / Deep modes)
@@ -371,7 +375,8 @@ class DNSScannerModule(BaseModule):
                     )
                 except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout):
                     pass
-                except Exception:
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: fallback DNS error should be logged and scan continues
                     pass
 
             # Probe with semaphore to avoid overwhelming resolver

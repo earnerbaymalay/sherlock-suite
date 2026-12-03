@@ -112,7 +112,8 @@ async def run_cli_scan(args: argparse.Namespace) -> int:
     try:
         depth = InvestigationDepth(args.depth)
         target = Target(domain=args.target, depth=depth)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+        # Broad exception catch intentional: invalid target should show error and exit CLI
         console.print(f"[bold red]Target Error:[/] {e}")
         return 1
 
@@ -210,7 +211,8 @@ async def run_cli_verify(args: argparse.Namespace) -> int:
         )
         depth = InvestigationDepth(args.depth)
         target = Target.from_client_profile(profile, depth=depth)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+        # Broad exception catch intentional: invalid target/profile should show error and exit CLI
         console.print(f"[bold red]Target Initialization Error:[/] {e}")
         return 1
 

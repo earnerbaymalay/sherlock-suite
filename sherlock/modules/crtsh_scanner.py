@@ -59,7 +59,8 @@ class CrtShScannerModule(BaseModule):
                     resp2 = await client.get(self.CRTSH_URL, params=params_exact, headers=headers)
                     if resp2.status_code == 200:
                         records = resp2.json()
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
+                    # Broad exception catch intentional: crt.sh query error should be logged and scan continues
                     await context.log("warning", f"[crt.sh] Exact query failed: {e}")
 
         if context.cancelled:
