@@ -115,8 +115,10 @@ class CrtShScannerModule(BaseModule):
             not_after_str = item.get("not_after")
             if not_after_str:
                 try:
-                    # ISO format parsing
+                    # ISO format parsing; crt.sh timestamps may omit timezone offset
                     not_after = datetime.fromisoformat(not_after_str.replace("Z", "+00:00"))
+                    if not_after.tzinfo is None:
+                        not_after = not_after.replace(tzinfo=timezone.utc)
                     if not_after < now:
                         expired_count += 1
                 except ValueError:
